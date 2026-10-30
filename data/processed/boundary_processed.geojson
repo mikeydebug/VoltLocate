@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "boundary_processed",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "name": "Raichur Municipal Study Area", "study_city": "Raichur", "study_state": "Karnataka", "study_country": "India", "boundary_type": "Municipal Urban Agglomeration", "center_lat": 16.1983225, "center_lon": 77.3527444 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 77.3977444, 16.1533225 ], [ 77.3977444, 16.2433225 ], [ 77.3077444, 16.2433225 ], [ 77.3077444, 16.1533225 ], [ 77.3977444, 16.1533225 ] ] ] } }
+]
+}

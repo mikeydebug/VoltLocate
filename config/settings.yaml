@@ -1,0 +1,80 @@
+# EV Charging Station Site Selection Configuration
+# Project ID: 49
+# University Geospatial Data Analytics (GDA) Course
+
+study_area:
+  city: "Raichur"
+  state: "Karnataka"
+  country: "India"
+  place_query: "Raichur, Karnataka, India"
+  # Raichur UTM Zone is 43N (EPSG:32643).
+  # If auto_detect_utm is True, pyproj/geopandas estimate_utm_crs is used.
+  auto_detect_utm: true
+  fallback_projected_crs: "EPSG:32643"
+  geographic_crs: "EPSG:4326"
+
+data_sources:
+  cache_dir: "data/raw"
+  processed_dir: "data/processed"
+  metadata_dir: "data/metadata"
+  use_cache: true
+  network_type: "drive"  # OSMnx road network filter: 'drive'
+  osm_poi_tags:
+    amenity:
+      - hospital
+      - clinic
+      - pharmacy
+      - bus_station
+      - parking
+      - bank
+      - university
+      - college
+      - marketplace
+      - townhall
+    shop:
+      - supermarket
+      - mall
+      - department_store
+      - convenience
+    commercial: true
+    tourism:
+      - hotel
+
+analysis:
+  # Standard service buffer scenarios (in metres)
+  coverage_thresholds_m:
+    - 500
+    - 1000
+    - 2000
+  primary_coverage_threshold_m: 1000
+
+  # Multi-Criteria Suitability Weights (must be non-negative, sum to 1.0)
+  # When population data is unavailable, weights are automatically renormalized.
+  suitability_weights:
+    coverage_gap: 0.35          # Lack of existing charging coverage
+    road_accessibility: 0.30    # Proximity to major and accessible road networks
+    destination_proximity: 0.20 # Proximity to commercial and public POIs
+    population_demand: 0.15     # Population density proxy (renormalized if absent)
+
+  # Spatial analysis mesh resolution
+  grid_resolution_meters: 250   # Evaluation cell size in metres
+
+  # Suitability score categorization (0 to 100 scale)
+  suitability_classes:
+    low: [0, 40]
+    moderate: [40, 70]
+    high: [70, 100]
+
+  # Candidate Site Generation & Spatial Constraints
+  candidate_generation:
+    top_n_candidates: 10
+    min_separation_meters: 600       # Minimum distance between candidate recommendations
+    min_distance_from_existing_m: 400 # Avoid proposing directly adjacent to existing chargers
+    max_distance_to_road_m: 120       # Candidate must be within walkable/accessible reach of mapped road
+    min_suitability_score: 50.0       # Only recommend sites with moderate-to-high scores
+
+outputs:
+  maps_dir: "outputs/maps"
+  tables_dir: "outputs/tables"
+  reports_dir: "outputs/reports"
+  metrics_dir: "outputs/metrics"

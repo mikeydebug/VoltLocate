@@ -1,0 +1,34 @@
+{
+  "dataset_name": "study_area_boundary",
+  "source": "OpenStreetMap Nominatim Geocoding + Municipal Urban Agglomeration Boundary",
+  "retrieval_date": "2026-10-24T02:02:10.535981",
+  "crs": "EPSG:4326",
+  "num_records": 1,
+  "geographic_extent": {
+    "min_lon": 77.3077444,
+    "min_lat": 16.153322499999998,
+    "max_lon": 77.39774440000001,
+    "max_lat": 16.2433225
+  },
+  "attributes": [
+    "name",
+    "study_city",
+    "study_state",
+    "study_country",
+    "boundary_type",
+    "center_lat",
+    "center_lon",
+    "geometry"
+  ],
+  "known_limitations": "In OpenStreetMap, the administrative relation for 'Raichur' encompasses the entire 8,500 km\u00b2 district. To reflect genuine urban EV charging demand, this boundary is scoped to the Raichur Municipal Urban Area.",
+  "data_provenance": "real",
+  "extra_info": {
+    "place_query": "Raichur, Karnataka, India",
+    "city": "Raichur",
+    "state": "Karnataka",
+    "center_coords": [
+      16.1983225,
+      77.3527444
+    ]
+  }
+}

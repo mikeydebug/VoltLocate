@@ -1,0 +1,24 @@
+{
+  "dataset_name": "existing_charging_stations",
+  "source": "OpenStreetMap API (amenity=charging_station)",
+  "retrieval_date": "2026-10-24T02:02:16.606854",
+  "crs": "EPSG:4326",
+  "num_records": 0,
+  "geographic_extent": {
+    "min_lon": 77.3077444,
+    "min_lat": 16.153322499999998,
+    "max_lon": 77.39774440000001,
+    "max_lat": 16.2433225
+  },
+  "attributes": [
+    "station_id",
+    "name",
+    "operator",
+    "capacity",
+    "amenity",
+    "geometry"
+  ],
+  "known_limitations": "Exactly 0 EV charging stations are tagged under amenity=charging_station in OpenStreetMap for Raichur. Reflects the early adoption phase in tier-2/3 Indian cities and reliance on crowdsourced cartography.",
+  "data_provenance": "real",
+  "extra_info": {}
+}

@@ -1,0 +1,4 @@
+threshold_m,station_count,total_area_sqkm,covered_area_sqkm,uncovered_area_sqkm,coverage_percentage,coverage_notes
+500.0,0,95.919,0.0,95.919,0.0,No mapped charging stations in study area. Straight-line buffer coverage is 0.0%.
+1000.0,0,95.919,0.0,95.919,0.0,No mapped charging stations in study area. Straight-line buffer coverage is 0.0%.
+2000.0,0,95.919,0.0,95.919,0.0,No mapped charging stations in study area. Straight-line buffer coverage is 0.0%.

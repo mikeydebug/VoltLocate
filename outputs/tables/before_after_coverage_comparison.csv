@@ -1,0 +1,4 @@
+scenario_threshold,threshold_meters,study_area_sqkm,existing_stations,baseline_coverage_sqkm,baseline_coverage_pct,proposed_total_stations,proposed_coverage_sqkm,proposed_coverage_pct,absolute_area_gain_sqkm,absolute_pct_gain,relative_improvement_pct
+500m,500.0,95.919,0,0.0,0.0,10,7.525,7.85,7.525,7.85,100.0
+1km,1000.0,95.919,0,0.0,0.0,10,22.985,23.96,22.985,23.96,100.0
+2km,2000.0,95.919,0,0.0,0.0,10,51.998,54.21,51.998,54.21,100.0
