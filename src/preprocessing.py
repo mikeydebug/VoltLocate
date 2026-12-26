@@ -110,6 +110,12 @@ def preprocess_all(
     safe_to_crs(r_proj, "EPSG:4326").to_file(os.path.join(processed_dir, "roads_processed.geojson"), driver="GeoJSON")
     if c_proj is not None and not c_proj.empty:
         safe_to_crs(c_proj, "EPSG:4326").to_file(os.path.join(processed_dir, "chargers_processed.geojson"), driver="GeoJSON")
+    else:
+        gpd.GeoDataFrame(
+            columns=["station_id", "name", "operator", "source", "verification_status", "data_provenance", "geometry"],
+            geometry="geometry",
+            crs="EPSG:4326",
+        ).to_file(os.path.join(processed_dir, "chargers_processed.geojson"), driver="GeoJSON")
     if p_proj is not None and not p_proj.empty:
         safe_to_crs(p_proj, "EPSG:4326").to_file(os.path.join(processed_dir, "pois_processed.geojson"), driver="GeoJSON")
 

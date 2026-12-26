@@ -237,16 +237,53 @@ def main():
                 ).add_to(poi_cluster)
             poi_cluster.add_to(m)
 
-        # Layer 4: Existing Charging Stations
+        # Layer 4: Existing Charging Stations + Service Buffers
         if chargers_gdf is not None and not chargers_gdf.empty:
             chargers_group = folium.FeatureGroup(name=f"Existing Chargers ({len(chargers_gdf)})", show=True)
+            buffers_group = folium.FeatureGroup(name=f"Existing Coverage ({selected_threshold}m Buffer)", show=True)
             for _, c in chargers_gdf.iterrows():
                 pt = c.geometry
+                prov = str(c.get("data_provenance", "unknown"))
+                badge_color = "#1d4ed8" if prov == "openstreetmap" else "#7c3aed"
+                source_label = c.get("source", prov)
+                address_val = c.get("address") or "Not specified"
+                charger_type = c.get("charger_type") or "Unspecified"
+                vehicle_type = c.get("vehicle_type") or "Unspecified"
+                power_kw = c.get("power_kw")
+                power_line = f"<p style='margin: 3px 0;'><b>Power:</b> {power_kw} kW</p>" if pd.notna(power_kw) and str(power_kw).strip() else ""
+                url_val = c.get("source_url")
+                link_line = f"<p style='margin: 3px 0;'><a href='{url_val}' target='_blank'>View Source</a></p>" if pd.notna(url_val) and str(url_val).strip() else ""
+
+                popup_html = f"""
+                <div style="font-family: sans-serif; min-width: 220px;">
+                    <h4 style="margin: 0; color: {badge_color};">⚡ {c.get('name', 'Charging Station')}</h4>
+                    <p style="margin: 3px 0;"><b>Operator:</b> {c.get('operator', 'Unknown')}</p>
+                    <p style="margin: 3px 0;"><b>Type:</b> {charger_type} ({vehicle_type})</p>
+                    {power_line}
+                    <p style="margin: 3px 0;"><b>Address:</b> {address_val}</p>
+                    <hr style="margin: 5px 0;">
+                    <p style="margin: 2px 0; font-size: 0.85em;"><b>Source:</b> {source_label}</p>
+                    <p style="margin: 2px 0; font-size: 0.85em;"><b>Status:</b> {c.get('verification_status', 'unknown')}</p>
+                    {link_line}
+                </div>
+                """
                 folium.Marker(
                     location=[pt.y, pt.x],
-                    icon=folium.Icon(color="blue", icon="bolt", prefix="fa"),
-                    popup=f"<b>Existing Station:</b> {c.get('name', 'Charging Station')}<br><b>Operator:</b> {c.get('operator', 'Unknown')}"
+                    icon=folium.Icon(color="blue" if prov == "openstreetmap" else "purple", icon="bolt", prefix="fa"),
+                    popup=folium.Popup(popup_html, max_width=300),
+                    tooltip=f"{c.get('name', 'EV Charger')} ({c.get('operator', 'Unknown')})"
                 ).add_to(chargers_group)
+                folium.Circle(
+                    location=[pt.y, pt.x],
+                    radius=float(selected_threshold),
+                    color="#2563eb",
+                    fill=True,
+                    fill_color="#3b82f6",
+                    fill_opacity=0.14,
+                    weight=1.5,
+                    tooltip=f"{c.get('name', 'EV Charger')} - {selected_threshold}m buffer"
+                ).add_to(buffers_group)
+            buffers_group.add_to(m)
             chargers_group.add_to(m)
 
         # Layer 5: Recommended Candidate Locations
@@ -285,17 +322,35 @@ def main():
     # -------------------------------------------------------------
     with tab2:
         st.subheader(f"Current Charging Infrastructure Status: {city}")
+        meta_path = resolve_path(os.path.join(config["data_sources"]["metadata_dir"], "existing_charging_stations_metadata.json"))
+        charger_meta = {}
+        if os.path.exists(meta_path):
+            with open(meta_path, "r", encoding="utf-8") as mf:
+                charger_meta = json.load(mf)
+        extra_meta = charger_meta.get("extra_info", {})
+        osm_count = extra_meta.get("osm_ev_station_count", 0)
+        ext_count = extra_meta.get("verified_external_station_count", 0)
+        dup_merged = extra_meta.get("duplicates_merged_25m", 0)
+        dev_excl = extra_meta.get("osm_device_chargers_excluded", 0)
+
         if chargers_gdf is None or chargers_gdf.empty:
             st.warning(
-                f"ℹ️ **OpenStreetMap Query Result:** Exactly **0** EV charging stations are currently mapped under "
-                f"`amenity=charging_station` inside the administrative boundary of **{city}**.\n\n"
-                f"- This reflects typical data coverage in emerging tier-2/tier-3 Indian cities where private or commercial chargers "
-                f"have not yet been contributed by OpenStreetMap volunteers.\n"
-                f"- The analysis treats this honestly as a **complete infrastructure vacuum**, making systematic GIS-based site selection "
-                f"even more critical for regional planners."
+                f"ℹ️ **No EV Charging Stations Loaded:** Live OpenStreetMap query returned **{osm_count}** EV stations "
+                f"and verified supplemental dataset returned **{ext_count}** stations inside **{city}**."
             )
         else:
-            st.success(f"Found {len(chargers_gdf)} mapped charging stations in OpenStreetMap.")
+            st.success(
+                f"Loaded **{len(chargers_gdf)}** unique existing EV charging stations in **{city}** "
+                f"(Live OpenStreetMap: **{osm_count}**, Verified External Sources: **{ext_count}**, "
+                f"Duplicates Merged within 25m: **{dup_merged}**)."
+            )
+            if osm_count == 0 and ext_count > 0:
+                st.info(
+                    f"ℹ️ **OSM Completeness Note:** OpenStreetMap currently maps **0** EV `amenity=charging_station` nodes in {city} "
+                    f"({dev_excl} non-EV `device_charging_station` phone charger excluded). "
+                    f"The {ext_count} verified stations shown below come from official operator/public directory listings "
+                    f"(`data/external/verified_charging_stations.csv`). Additional un-pinned listings are documented in `data/external/README.md`."
+                )
             st.dataframe(chargers_gdf.drop(columns=["geometry"], errors="ignore"), use_container_width=True)
 
         st.markdown("#### High-Resolution Infrastructure Cartographic Map")
@@ -435,14 +490,14 @@ def main():
 
         st.markdown("""
         ### Authoritative Data Provenance
-        - **Administrative Boundary:** OpenStreetMap administrative boundary relation retrieved via `osmnx.geocode_to_gdf()`.
-        - **Road Network:** OpenStreetMap driveable road network edges extracted via `osmnx.graph_from_polygon(network_type='drive')`.
-        - **Existing EV Chargers:** OpenStreetMap features tagged `amenity=charging_station`.
-        - **Points of Interest:** Commercial and civic facilities (supermarkets, malls, hospitals, bus stations) tagged in OSM.
+        - **Administrative Boundary:** Municipal urban agglomeration polygon centered on Nominatim geocoded city coordinates.
+        - **Road Network:** OpenStreetMap driveable road network edges extracted from OpenStreetMap Foundation REST API v0.6.
+        - **Existing EV Chargers:** Combined pipeline querying **live OpenStreetMap** (Overpass API with OSM REST API v0.6 XML fallback across nodes, ways, and relations, excluding `amenity=device_charging_station`) **merged & deduplicated (25m)** with verified external operator/directory records (`data/external/verified_charging_stations.csv`).
+        - **Points of Interest:** Commercial, medical, educational, hospitality, and transit destinations parsed directly from raw OpenStreetMap XML tags.
         - **Coordinate Reference System:** Project uses WGS84 (`EPSG:4326`) for geographic exchange and UTM Zone 43N (`EPSG:32643`) for metric calculations.
         
         ### Methodological Assumptions & Limitations
-        1. **Crowdsourced Data Incompleteness:** OpenStreetMap coverage varies across cities. In tier-2/3 cities like Raichur, unmapped commercial chargers may exist.
+        1. **Crowdsourced Data Incompleteness:** OpenStreetMap coverage varies across cities. In tier-2/3 cities like Raichur, active EV chargers from Ather, Tata Power, YoCharge, Statiq, or Zeon may be absent from OSM.
         2. **Straight-Line Euclidean Buffering:** Service coverage is modeled via radial buffers. Real-world travel distance depends on road topology and turn restrictions.
         3. **Preliminary Planning Proxy:** GIS recommendations identify spatial hotspots. Real-world implementation requires physical site feasibility checks:
            - Land ownership and zoning permissions

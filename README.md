@@ -49,7 +49,8 @@ EV-Charging-Station-Site-Selection/
 ├── config/
 │   └── settings.yaml                   # Central configuration file
 ├── data/
-│   ├── raw/                            # Original unedited data caches
+│   ├── raw/                            # Original unedited OSM & API caches
+│   ├── external/                       # Verified supplemental station records
 │   ├── processed/                      # Validated, clipped, projected layers
 │   └── metadata/                       # JSON data provenance audit trails
 ├── src/
@@ -124,14 +125,14 @@ Verify that all spatial validation, MCDA, and dispersion algorithms pass:
 ```bash
 pytest -v
 ```
-*(13 comprehensive unit tests covering coordinate validation, duplicate detection, geometry repair, weight renormalization, and buffer coverage).*
+*(17 comprehensive unit tests covering coordinate validation, duplicate detection, geometry repair, live OSM XML charging/POI parsing, metric-CRS deduplication, weight renormalization, and buffer coverage).*
 
 ### Run the Analytical Pipeline
 Execute the full end-to-end data acquisition, modeling, and map generation:
 ```bash
 python main.py
 ```
-*(Processes 2,655 road segments, 98 POIs, generates 1,577 evaluation cells, selects top 10 candidates, and outputs 8 static maps).*
+*(Processes 2,655 road segments, 141 real OSM POIs, 3 verified existing EV charging stations [0 in live OSM, 3 verified external], generates 1,577 evaluation cells, selects top 10 candidates, and outputs 8 static maps).*
 
 ### Launch the Interactive Dashboard
 Launch the modern Streamlit GIS web application:
@@ -145,32 +146,39 @@ Open your browser to `http://localhost:8501`.
 ## 6. Analytical Results for Raichur, Karnataka
 
 ### Baseline Network Status
-- **Existing Mapped Stations:** 0 stations in OpenStreetMap
-- **Baseline Area Coverage (1km buffer):** 0.0% (Complete infrastructure vacuum)
+- **Live OpenStreetMap EV Chargers (`amenity=charging_station`):** **0** (verified via live Overpass API + OSM REST API v0.6; 1 non-EV `amenity=device_charging_station` phone charger excluded)
+- **Verified External Stations (`data/external/verified_charging_stations.csv`):** **3**
+  1. **Ather Space (Sri Vijayalaxmi TVS) – Gowshala Road** (`16.213775, 77.351452`) — Official Ather Energy website JSON-LD
+  2. **Santoshi's Raichur Hub (YoCharge / Chatura Energies)** (`16.208390, 77.352540`) — PlugShare / Ecogears
+  3. **Tata Bellad Showroom Raichur (Tata Power)** (`16.206700, 77.329900`) — PlugShare
+- **Combined Baseline Stations (after 25m metric deduplication):** **3**
+- **Baseline Area Coverage:** 500m: **2.23%** (2.14 km²) | 1km: **7.79%** (7.47 km²) | 2km: **24.57%** (23.57 km²)
+
+*(Additional public listings awaiting exact GPS pins — e.g., Ather Grid Thimmapurpet, SPV Central Market, I-NOK Entertainment/Joulepoint, Mahaveer Auto Service, Zeon Chicksugur — are documented in [`data/external/README.md`](data/external/README.md) with zero guessed coordinates).*
 
 ### Proposed Deployment (Top 10 Candidate Locations)
-The pipeline generated 10 spatially dispersed sites with high road accessibility and destination proximity:
+The pipeline generated 10 spatially dispersed sites filling the unserved north, south-west, and south-east gaps away from the 3 existing central stations:
 
-| Candidate ID | Latitude | Longitude | Suitability Score | Recommendation Priority | Nearest Road Dist | Nearby POIs (500m) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **CAND_01** | 16.1970 | 77.3411 | **99.13 / 100** | High Priority | 0.4 m | 34 |
-| **CAND_02** | 16.2081 | 77.3576 | **97.37 / 100** | High Priority | 10.2 m | 2 |
-| **CAND_03** | 16.2015 | 77.3458 | **97.24 / 100** | High Priority | 6.9 m | 11 |
-| **CAND_04** | 16.1989 | 77.3692 | **97.19 / 100** | High Priority | 14.9 m | 5 |
-| **CAND_05** | 16.2262 | 77.3555 | **96.38 / 100** | High Priority | 19.3 m | 1 |
-| **CAND_06** | 16.1880 | 77.3387 | **96.37 / 100** | High Priority | 24.0 m | 31 |
-| **CAND_07** | 16.2014 | 77.3552 | **95.84 / 100** | High Priority | 21.9 m | 3 |
-| **CAND_08** | 16.2084 | 77.3319 | **94.48 / 100** | High Priority | 22.4 m | 1 |
-| **CAND_09** | 16.1723 | 77.3315 | **94.01 / 100** | High Priority | 24.1 m | 1 |
-| **CAND_10** | 16.2240 | 77.3484 | **92.95 / 100** | High Priority | 49.7 m | 9 |
+| Candidate ID | Latitude | Longitude | Suitability Score | Recommendation Priority | Nearest Existing Dist | Nearest Road Dist | Nearby POIs (500m) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CAND_01** | 16.185423 | 77.366667 | **96.15 / 100** | High Priority | 2957.7 m | 23.1 m | 4 |
+| **CAND_02** | 16.181191 | 77.340909 | **95.60 / 100** | High Priority | 3059.6 m | 20.7 m | 2 |
+| **CAND_03** | 16.189861 | 77.373732 | **93.99 / 100** | High Priority | 3057.2 m | 19.1 m | 2 |
+| **CAND_04** | 16.187525 | 77.380715 | **90.03 / 100** | High Priority | 3797.3 m | 4.5 m | 0 |
+| **CAND_05** | 16.180855 | 77.371287 | **89.57 / 100** | High Priority | 3648.8 m | 29.3 m | 1 |
+| **CAND_06** | 16.185656 | 77.345636 | **88.43 / 100** | High Priority | 2622.8 m | 23.6 m | 1 |
+| **CAND_07** | 16.232896 | 77.362559 | **87.97 / 100** | High Priority | 2427.3 m | 18.5 m | 6 |
+| **CAND_08** | 16.176726 | 77.336182 | **87.14 / 100** | High Priority | 3385.5 m | 19.0 m | 0 |
+| **CAND_09** | 16.239748 | 77.355628 | **87.04 / 100** | High Priority | 2909.8 m | 4.0 m | 0 |
+| **CAND_10** | 16.194456 | 77.366775 | **86.62 / 100** | High Priority | 2167.5 m | 9.4 m | 10 |
 
 ### Before-and-After Spatial Coverage Gains
 
-| Buffer Scenario | Baseline Stations | Baseline Coverage | Proposed Stations | Proposed Coverage | Absolute Net Area Gain |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **500 metres** | 0 | 0.0% (0.0 km²) | 10 | **7.85% (7.53 km²)** | **+7.53 km² (+7.85%)** |
-| **1 kilometre** | 0 | 0.0% (0.0 km²) | 10 | **23.96% (22.98 km²)**| **+22.98 km² (+23.96%)**|
-| **2 kilometres**| 0 | 0.0% (0.0 km²) | 10 | **54.21% (52.00 km²)**| **+52.00 km² (+54.21%)**|
+| Buffer Scenario | Baseline Stations | Baseline Coverage | Proposed Stations | Proposed Coverage | Absolute Net Area Gain | Relative Improvement |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **500 metres** | 3 | **2.23% (2.135 km²)** | 13 | **9.76% (9.364 km²)** | **+7.229 km² (+7.53%)** | **+337.7%** |
+| **1 kilometre** | 3 | **7.79% (7.468 km²)** | 13 | **27.53% (26.402 km²)**| **+18.934 km² (+19.74%)** | **+253.4%** |
+| **2 kilometres**| 3 | **24.57% (23.569 km²)** | 13 | **63.62% (61.026 km²)**| **+37.457 km² (+39.05%)** | **+158.9%** |
 
 ---
 

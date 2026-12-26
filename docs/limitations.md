@@ -15,8 +15,8 @@ While this project utilizes genuine geospatial methods and authentic OpenStreetM
 
 ### A. OpenStreetMap Crowdsourced Coverage & Freshness
 - **Mechanism:** OpenStreetMap relies on voluntary public contributions. Coverage density varies widely between metropolitan centers (e.g. Bengaluru, Delhi) and emerging tier-2/3 cities (e.g. Raichur).
-- **Impact:** The query for `amenity=charging_station` yielded 0 records in Raichur. While this highlights an early infrastructure vacuum, private dealership chargers (e.g. Tata Motors, Ather Energy, or Mahindra) or unmetered wallboxes may physically exist in Raichur without having been contributed to OpenStreetMap by local users.
-- **Handling:** The project does not fabricate charging stations. It documents this vacuum honestly and provides a modular path to import local CSV or GeoJSON station logs as mapping density improves.
+- **Impact:** Live queries to OpenStreetMap (`amenity=charging_station`, `amenity=charging_point`, `man_made=charging_station`) yielded **0** EV records across Raichur (excluding 1 non-EV `amenity=device_charging_station` phone charger), even though real stations (e.g., Ather Energy, YoCharge/Chatura Energies, Tata Power, Statiq, Zeon) operate in the region.
+- **Handling:** The project does not fabricate coordinates. It merges live OSM results with a separate verified dataset (`data/external/verified_charging_stations.csv`, currently 3 stations with exact published coordinates) and deduplicates within 25 metres in `EPSG:32643`. Additional listings awaiting exact GPS pin verification are documented in `data/external/README.md`.
 
 ### B. Straight-Line Euclidean Distance vs Road Network Travel Distance
 - **Mechanism:** The coverage buffers (500m, 1km, 2km) and MCDA proximity calculations rely on Euclidean (straight-line) distance in projected UTM Zone 43N coordinates.

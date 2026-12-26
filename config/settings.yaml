@@ -17,8 +17,14 @@ data_sources:
   cache_dir: "data/raw"
   processed_dir: "data/processed"
   metadata_dir: "data/metadata"
+  verified_stations_path: "data/external/verified_charging_stations.csv"
+  use_verified_stations: true
   use_cache: true
   network_type: "drive"  # OSMnx road network filter: 'drive'
+  overpass_endpoints:
+    - "https://overpass-api.de/api/interpreter"
+    - "https://lz4.overpass-api.de/api/interpreter"
+    - "https://overpass.kumi.systems/api/interpreter"
   osm_poi_tags:
     amenity:
       - hospital

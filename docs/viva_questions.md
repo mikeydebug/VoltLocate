@@ -69,8 +69,8 @@
 
 ---
 
-### Q12. Why did OpenStreetMap return 0 existing charging stations in Raichur?
-**Answer:** OpenStreetMap relies on voluntary crowdsourcing. In tier-2 and tier-3 Indian cities like Raichur, electric vehicle infrastructure is in an early deployment phase, and commercial or governmental chargers installed recently may not yet be contributed by local OSM mappers. The pipeline reports this honestly rather than hallucinating fake data.
+### Q12. Why did OpenStreetMap return 0 EV charging stations in Raichur, and how did you handle real stations like Ather or Tata Power?
+**Answer:** OpenStreetMap relies on voluntary crowdsourcing. Even after querying the live Overpass API (`amenity=charging_station`, `amenity=charging_point`, `man_made=charging_station`) across the entire Raichur district, OSM currently contains **0** mapped EV stations (only 1 non-EV `amenity=device_charging_station` phone charger, which our pipeline explicitly excludes). To avoid undercounting real infrastructure without fabricating pins, VoltLocate merges live OSM data with a separate **verified supplemental dataset** (`data/external/verified_charging_stations.csv`) containing exact published coordinates (Ather Space Gowshala Road, Santoshi's Raichur Hub/YoCharge, and Tata Bellad Showroom/Tata Power) and deduplicates them within **25 metres** in projected UTM Zone 43N (`EPSG:32643`).
 
 ---
 
@@ -104,10 +104,10 @@ $$\text{Underserved Area} = A_{\text{boundary}} \setminus \bigcup_{i} B_{\text{c
 
 ### Q17. In your Raichur run, what were the quantitative coverage gains?
 **Answer:**
-At baseline, with 0 mapped charging stations, coverage was **0.0%**. After deploying the 10 recommended candidate locations:
-- **500m Service Radius:** Coverage increased to **7.85%** ($7.53\text{ km}^2$).
-- **1km Service Radius:** Coverage increased to **23.96%** ($22.98\text{ km}^2$).
-- **2km Service Radius:** Coverage increased to **54.21%** ($52.00\text{ km}^2$).
+At baseline, with **3 verified existing charging stations** (OSM: 0, Verified External: 3), coverage was **2.23%** (500m), **7.79%** (1km), and **24.57%** (2km). After adding the **10 recommended candidate locations** (13 total stations):
+- **500m Service Radius:** **2.23%** ($2.135\text{ km}^2$) → **9.76%** ($9.364\text{ km}^2$) [`+7.53` percentage points / `+337.7%` relative].
+- **1km Service Radius:** **7.79%** ($7.468\text{ km}^2$) → **27.53%** ($26.402\text{ km}^2$) [`+19.74` percentage points / `+253.4%` relative].
+- **2km Service Radius:** **24.57%** ($23.569\text{ km}^2$) → **63.62%** ($61.026\text{ km}^2$) [`+39.05` percentage points / `+158.9%` relative].
 
 ---
 

@@ -1,5 +1,5 @@
 layer,initial_count,empty_dropped,repaired,duplicates_removed,final_count
 study_area_boundary,1,0,0,0,1
-existing_charging_stations,0,0,0,0,0
+existing_charging_stations,3,0,0,0,3
 road_network,2659,0,0,0,2655
-points_of_interest,136,0,0,0,98
+points_of_interest,141,0,0,0,141

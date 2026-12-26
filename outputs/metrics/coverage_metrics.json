@@ -1,49 +1,49 @@
 {
-  "existing_station_count": 0,
+  "existing_station_count": 3,
   "candidate_station_count": 10,
-  "combined_station_count": 10,
+  "combined_station_count": 13,
   "scenarios": {
     "500m": {
       "scenario_threshold": "500m",
       "threshold_meters": 500.0,
       "study_area_sqkm": 95.919,
-      "existing_stations": 0,
-      "baseline_coverage_sqkm": 0.0,
-      "baseline_coverage_pct": 0.0,
-      "proposed_total_stations": 10,
-      "proposed_coverage_sqkm": 7.525,
-      "proposed_coverage_pct": 7.85,
-      "absolute_area_gain_sqkm": 7.525,
-      "absolute_pct_gain": 7.85,
-      "relative_improvement_pct": 100.0
+      "existing_stations": 3,
+      "baseline_coverage_sqkm": 2.135,
+      "baseline_coverage_pct": 2.23,
+      "proposed_total_stations": 13,
+      "proposed_coverage_sqkm": 9.364,
+      "proposed_coverage_pct": 9.76,
+      "absolute_area_gain_sqkm": 7.229,
+      "absolute_pct_gain": 7.53,
+      "relative_improvement_pct": 337.7
     },
     "1km": {
       "scenario_threshold": "1km",
       "threshold_meters": 1000.0,
       "study_area_sqkm": 95.919,
-      "existing_stations": 0,
-      "baseline_coverage_sqkm": 0.0,
-      "baseline_coverage_pct": 0.0,
-      "proposed_total_stations": 10,
-      "proposed_coverage_sqkm": 22.985,
-      "proposed_coverage_pct": 23.96,
-      "absolute_area_gain_sqkm": 22.985,
-      "absolute_pct_gain": 23.96,
-      "relative_improvement_pct": 100.0
+      "existing_stations": 3,
+      "baseline_coverage_sqkm": 7.468,
+      "baseline_coverage_pct": 7.79,
+      "proposed_total_stations": 13,
+      "proposed_coverage_sqkm": 26.402,
+      "proposed_coverage_pct": 27.53,
+      "absolute_area_gain_sqkm": 18.934,
+      "absolute_pct_gain": 19.74,
+      "relative_improvement_pct": 253.4
     },
     "2km": {
       "scenario_threshold": "2km",
       "threshold_meters": 2000.0,
       "study_area_sqkm": 95.919,
-      "existing_stations": 0,
-      "baseline_coverage_sqkm": 0.0,
-      "baseline_coverage_pct": 0.0,
-      "proposed_total_stations": 10,
-      "proposed_coverage_sqkm": 51.998,
-      "proposed_coverage_pct": 54.21,
-      "absolute_area_gain_sqkm": 51.998,
-      "absolute_pct_gain": 54.21,
-      "relative_improvement_pct": 100.0
+      "existing_stations": 3,
+      "baseline_coverage_sqkm": 23.569,
+      "baseline_coverage_pct": 24.57,
+      "proposed_total_stations": 13,
+      "proposed_coverage_sqkm": 61.026,
+      "proposed_coverage_pct": 63.62,
+      "absolute_area_gain_sqkm": 37.457,
+      "absolute_pct_gain": 39.05,
+      "relative_improvement_pct": 158.9
     }
   }
 }

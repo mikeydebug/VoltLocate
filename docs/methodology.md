@@ -38,8 +38,8 @@ A fundamental rule in GIS and spatial data science is that **Euclidean distance 
 Real geographical data is acquired via OpenStreetMap (OSM) APIs:
 - **Study Area Boundary:** Scoped to the Raichur Municipal Urban Area (~95.9 km²). While the national administrative relation for Raichur represents the entire 8,500 km² district, this urban boundary focuses strictly on the built-up agglomeration, ring roads, and urban wards where intra-city EV charging demand concentrates.
 - **Driveable Road Network:** Extracted directly from OSM with hierarchy attributes (`motorway`, `trunk`, `primary`, `secondary`, `tertiary`, `residential`, `service`).
-- **Existing Charging Infrastructure:** Queried using `amenity=charging_station`. The pipeline audits and reports the exact count (0 in OSM for Raichur), honestly documenting the early-stage infrastructure vacuum rather than generating fabricated stations.
-- **Points of Interest (POIs):** Commercial hubs, supermarkets, medical facilities, universities, banks, and transit hubs (bus terminal, railway junction) that represent vehicle dwell time.
+- **Existing Charging Infrastructure:** Combined live OpenStreetMap query (Overpass API across nodes, ways, and relations with OSM REST API v0.6 XML fallback, excluding non-EV `amenity=device_charging_station`) merged with a verified supplemental dataset (`data/external/verified_charging_stations.csv`) and deduplicated within 25 metres in `EPSG:32643`. For Raichur, live OSM returned **0** EV stations and the verified dataset contributed **3** stations with exact published coordinates (**3** unique baseline stations).
+- **Points of Interest (POIs):** Commercial hubs, supermarkets, medical facilities, universities, banks, and transit hubs parsed directly from raw OpenStreetMap XML tags (141 POIs in Raichur, excluding charging stations).
 
 ---
 
